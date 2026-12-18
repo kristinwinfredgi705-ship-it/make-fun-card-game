@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidebound Lanterns — a card duel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<main id="app">
+  <header id="topbar">
+    <div class="brand"><span class="brand-mark">✦</span> TIDEBOUND LANTERNS</div>
+    <div id="turn-banner">Your turn</div>
+    <div class="top-actions">
+      <button id="help-btn" type="button" title="How to play (H)">? Rules</button>
+      <button id="mute-btn" type="button" title="Sound on/off (M)">♪ Sound</button>
+      <button id="restart-btn" type="button" title="Restart duel (R)">↻ Restart</button>
+    </div>
+  </header>
+
+  <section id="table" aria-label="Card table">
+    <div id="keeper-row" class="hero-row">
+      <div class="hero keeper-hero">
+        <div class="hero-face keeper-face" aria-hidden="true"><span class="eyes"></span><span class="mouth"></span></div>
+        <div class="hero-meta">
+          <div class="hero-name">The Keeper <span id="keeper-level" class="level-tag">Storm</span></div>
+          <div class="hp-line"><span class="hp-heart">♥</span><span id="keeper-hp" class="hp-num">24</span><span class="hp-max">/ 24 light</span></div>
+          <div class="hp-bar"><div id="keeper-hp-fill" class="hp-fill keeper-fill"></div></div>
+          <div class="hero-sub"><span id="keeper-energy">◆◆◆</span> · deck <span id="keeper-deck">21</span></div>
+        </div>
+      </div>
+      <div id="keeper-hand" class="opp-hand" aria-label="Opponent hand"></div>
+      <div id="omen" class="omen" title="The Keeper telegraphs the suit it means to play next">
+        <div class="omen-label">KEEPER'S OMEN</div>
+        <div id="omen-suit" class="omen-suit">▲</div>
+        <div id="omen-text" class="omen-text">Ember next — guard a bridge</div>
+      </div>
+    </div>
+
+    <div id="lanes" aria-label="Three bridges"></div>
+
+    <div id="player-row" class="hero-row">
+      <div class="hero player-hero">
+        <div class="hero-face player-face" aria-hidden="true"><span class="eyes"></span><span class="mouth"></span></div>
+        <div class="hero-meta">
+          <div class="hero-name">You, the Lantern-bearer</div>
+          <div class="hp-line"><span class="hp-heart">♥</span><span id="player-hp" class="hp-num">24</span><span class="hp-max">/ 24 light</span></div>
+          <div class="hp-bar"><div id="player-hp-fill" class="hp-fill player-fill"></div></div>
+          <div class="hero-sub">deck <span id="player-deck">27</span> · <span id="combo-note">play two of a suit to kindle a combo</span></div>
+          <div id="threat-note" class="threat-note"></div>
+        </div>
+      </div>
+      <div id="energy-box">
+        <div class="energy-label">ENERGY</div>
+        <div id="energy-pips"></div>
+        <div id="energy-num">3 / 3</div>
+      </div>
+      <button id="flare-btn" type="button" title="Lantern Flare (F): 2 energy, once per turn — burn a bridge for 1, or mend 2 if it stands open">🏮 Flare · 2<span>burn a bridge / mend 2</span></button>
+      <button id="end-turn" type="button">End turn ⏎<span id="end-turn-sub">your bridges strike</span></button>
+    </div>
+
+    <div id="hand-wrap">
+      <div id="hand-label">YOUR HAND — click a card, then a glowing bridge · keys 1–7 select, Q/W/E place</div>
+      <div id="hand" aria-label="Your hand"></div>
+    </div>
+  </section>
+
+  <aside id="side">
+    <div id="advantage-card">
+      <h2>Suit advantage <span>+1 damage</span></h2>
+      <div class="cycle"><b class="s-ember">▲ Ember</b> burns <b class="s-leaf">◆ Leaf</b> · <b class="s-leaf">◆ Leaf</b> roots <b class="s-tide">● Tide</b> · <b class="s-tide">● Tide</b> douses <b class="s-ember">▲ Ember</b> · <b class="s-star">★ Star</b> is wild</div>
+    </div>
+    <div id="log-card">
+      <h2>Duel log</h2>
+      <ol id="log"></ol>
+    </div>
+  </aside>
+</main>
+
+<div id="title-screen" class="overlay">
+  <div class="title-card">
+    <div class="title-suits" aria-hidden="true"><span class="s-ember">▲</span><span class="s-tide">●</span><span class="s-leaf">◆</span><span class="s-star">★</span></div>
+    <h1>TIDEBOUND<br>LANTERNS</h1>
+    <p class="tagline">A card duel on three bridges over a night tide.<br>Snuff the Keeper's lantern before yours goes dark.</p>
+    <div class="title-rules">
+      <div><b>Play</b> creatures onto bridges — they strike across at end of turn. Guards intercept open-bridge strikes.</div>
+      <div><b>Counter</b> suits for +1 damage, kindle combos with pairs, and flare your lantern once a turn.</div>
+      <div><b>Read the omen</b> — the Keeper always shows its next suit.</div>
+    </div>
+    <div class="level-row" role="group" aria-label="Difficulty">
+      <button type="button" class="level-btn" data-level="calm">🌙 Calm Keeper</button>
+      <button type="button" class="level-btn chosen" data-level="storm">🌩 Storm Keeper</button>
+    </div>
+    <button id="start-btn" type="button">Light the lanterns — play</button>
+    <p class="keys-note">Mouse or keyboard · 1–7 pick a card · Q/W/E choose a bridge · F flares · Enter ends turn</p>
+  </div>
+</div>
+
+<div id="end-screen" class="overlay hidden">
+  <div class="title-card end-card">
+    <div id="end-icon" aria-hidden="true">🏮</div>
+    <h1 id="end-title">VICTORY</h1>
+    <p id="end-text" class="tagline"></p>
+    <div id="end-stats"></div>
+    <button id="again-btn" type="button">Duel again</button>
+    <button id="title-btn" type="button" class="ghost-btn">Back to title</button>
+  </div>
+</div>
+
+<div id="help-screen" class="overlay hidden">
+  <div class="title-card help-card">
+    <h1 class="help-h">How to play</h1>
+    <ul>
+      <li>Each lantern holds <b>24 light</b>. Reduce the Keeper's to zero.</li>
+      <li>Energy refills each turn and grows from 3 to 6. Cards cost the number in the gold orb.</li>
+      <li>Creatures wait a turn unless <b>Swift</b>. At end of your turn every ready creature strikes the card across its bridge, or the Keeper if that bridge is empty.</li>
+      <li><b>Guard</b> creatures step into the crossing: a strike down an open bridge hits the Guard instead of the lantern. Damage stays on cards.</li>
+      <li>Advantage: ▲ burns ◆, ◆ roots ●, ● douses ▲, ★ wild — advantaged strikes deal +1.</li>
+      <li>Playing a second card of the same suit in one turn <b>kindles</b> it: creatures arrive +1/+1, spells hit harder.</li>
+      <li><b>Lantern Flare</b> (F, 2 energy, once per turn): burn the creature across a chosen bridge for 1, or mend your lantern for 2 if that bridge stands open.</li>
+      <li>The End Turn button forecasts your strikes — lantern damage, trades, Guard intercepts, and lethal.</li>
+      <li>The <b>omen</b> shows the suit the Keeper will lead with — block that bridge or counter its suit.</li>
+      <li>Empty deck? Each draw burns 1, then 2, then 3 light. Finish the duel.</li>
+    </ul>
+    <button id="help-close" type="button">Back to the bridges</button>
+  </div>
+</div>
+
+<div id="toast" class="hidden" role="status"></div>
+<div id="fx" aria-hidden="true"></div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
